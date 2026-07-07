@@ -1,0 +1,32 @@
+@CleanArchitecture.Api_HostAddress = https://localhost:7085
+
+### Login
+# @name login
+POST {{CleanArchitecture.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "dev@local",
+  "password": "Password1!"
+}
+
+###
+@token = {{login.response.body.$.accessToken}}
+
+### Create todo item
+POST {{CleanArchitecture.Api_HostAddress}}/api/todo-items
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Review pull request"
+}
+
+### List todo items
+GET {{CleanArchitecture.Api_HostAddress}}/api/todo-items
+Authorization: Bearer {{token}}
+
+### Get todo item by id
+@todoId = 00000000-0000-0000-0000-000000000001
+GET {{CleanArchitecture.Api_HostAddress}}/api/todo-items/{{todoId}}
+Authorization: Bearer {{token}}

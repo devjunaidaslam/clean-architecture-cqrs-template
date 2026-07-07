@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Restore
+        run: dotnet restore CleanArchitecture.sln
+
+      - name: Build
+        run: dotnet build CleanArchitecture.sln --no-restore --configuration Release
+
+      - name: Test
+        run: dotnet test CleanArchitecture.sln --no-build --configuration Release --verbosity normal
