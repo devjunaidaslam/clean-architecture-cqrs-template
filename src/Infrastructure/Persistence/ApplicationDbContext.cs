@@ -1,7 +1,8 @@
-using CleanArchitecture.Domain.Entities;
+using CleanArchitecture.Domain.Common.Entities;
 using CleanArchitecture.Domain.Common.Events;
-using MediatR;
+using CleanArchitecture.Domain.Entities;
 using CleanArchitecture.Infrastructure.Identity;
+using MediatR;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -36,7 +37,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     private async Task DispatchDomainEventsAsync(CancellationToken cancellationToken)
     {
         var entities = ChangeTracker
-            .Entries<Domain.Common.Entities.AuditableEntity>()
+            .Entries<AuditableEntity>()
             .Where(e => e.Entity.DomainEvents.Count > 0)
             .Select(e => e.Entity)
             .ToList();
@@ -45,7 +46,10 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .SelectMany(e => e.DomainEvents)
             .ToList();
 
-        entities.ForEach(e => e.ClearDomainEvents());
+        foreach (var entity in entities)
+        {
+            entity.ClearDomainEvents();
+        }
 
         foreach (var domainEvent in domainEvents)
         {

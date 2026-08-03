@@ -1,3 +1,4 @@
+using CleanArchitecture.Domain;
 using CleanArchitecture.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -14,7 +15,7 @@ public sealed class TodoItemEntityConfiguration : IEntityTypeConfiguration<TodoI
 
         builder.Property(x => x.Title)
             .IsRequired()
-            .HasMaxLength(200);
+            .HasMaxLength(TodoItemConstraints.TitleMaxLength);
 
         builder.Property(x => x.IsCompleted)
             .IsRequired();

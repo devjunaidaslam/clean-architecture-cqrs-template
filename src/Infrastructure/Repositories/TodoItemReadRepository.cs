@@ -1,5 +1,7 @@
+using System.Linq.Expressions;
 using CleanArchitecture.Application.Features.TodoItems;
 using CleanArchitecture.Application.Features.TodoItems.Dtos;
+using CleanArchitecture.Domain.Entities;
 using CleanArchitecture.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,6 +9,9 @@ namespace CleanArchitecture.Infrastructure.Repositories;
 
 public sealed class TodoItemReadRepository : ITodoItemReadRepository
 {
+    private static readonly Expression<Func<TodoItem, TodoItemDto>> Projection =
+        x => new TodoItemDto(x.Id, x.Title, x.IsCompleted, x.CreatedAt);
+
     private readonly ApplicationDbContext _context;
 
     public TodoItemReadRepository(ApplicationDbContext context)
@@ -18,17 +23,15 @@ public sealed class TodoItemReadRepository : ITodoItemReadRepository
         _context.TodoItems
             .AsNoTracking()
             .Where(x => x.Id == id)
-            .Select(x => new TodoItemDto(x.Id, x.Title, x.IsCompleted, x.CreatedAt))
+            .Select(Projection)
             .FirstOrDefaultAsync(cancellationToken);
 
     public async Task<IReadOnlyList<TodoItemDto>> ListAsync(CancellationToken cancellationToken = default)
     {
-        var items = await _context.TodoItems
+        return await _context.TodoItems
             .AsNoTracking()
             .OrderByDescending(x => x.CreatedAt)
-            .Select(x => new TodoItemDto(x.Id, x.Title, x.IsCompleted, x.CreatedAt))
+            .Select(Projection)
             .ToListAsync(cancellationToken);
-
-        return items;
     }
 }

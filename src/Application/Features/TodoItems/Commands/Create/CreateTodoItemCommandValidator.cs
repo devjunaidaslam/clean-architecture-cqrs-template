@@ -1,3 +1,4 @@
+using CleanArchitecture.Domain;
 using FluentValidation;
 
 namespace CleanArchitecture.Application.Features.TodoItems.Commands.Create;
@@ -8,6 +9,6 @@ public sealed class CreateTodoItemCommandValidator : AbstractValidator<CreateTod
     {
         RuleFor(x => x.Title)
             .NotEmpty()
-            .MaximumLength(200);
+            .MaximumLength(TodoItemConstraints.TitleMaxLength);
     }
 }

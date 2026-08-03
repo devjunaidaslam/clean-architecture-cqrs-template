@@ -1,7 +1,7 @@
+using CleanArchitecture.Api.Infrastructure;
 using CleanArchitecture.Application.Features.TodoItems.Commands.Create;
 using CleanArchitecture.Application.Features.TodoItems.Queries.GetById;
 using CleanArchitecture.Application.Features.TodoItems.Queries.List;
-using CleanArchitecture.Api.Infrastructure;
 using MediatR;
 
 namespace CleanArchitecture.Api.Endpoints;
@@ -27,12 +27,6 @@ public static class TodoItemEndpoints
         CancellationToken cancellationToken)
     {
         var result = await sender.Send(new CreateTodoItemCommand(request.Title), cancellationToken);
-
-        if (result.IsFailure)
-        {
-            return result.ToHttpResult();
-        }
-
         return result.ToCreatedResult($"/api/todo-items/{result.Value}");
     }
 

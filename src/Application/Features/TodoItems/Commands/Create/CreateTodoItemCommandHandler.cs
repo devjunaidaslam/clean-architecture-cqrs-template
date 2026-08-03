@@ -1,11 +1,11 @@
-using CleanArchitecture.Application.Common.Handlers;
 using CleanArchitecture.Application.Common.Models;
 using CleanArchitecture.Domain.Entities;
 using CleanArchitecture.Domain.Repositories;
+using MediatR;
 
 namespace CleanArchitecture.Application.Features.TodoItems.Commands.Create;
 
-public sealed class CreateTodoItemCommandHandler : CommandHandlerBase<CreateTodoItemCommand, Guid>
+public sealed class CreateTodoItemCommandHandler : IRequestHandler<CreateTodoItemCommand, Result<Guid>>
 {
     private readonly ITodoItemRepository _repository;
 
@@ -14,9 +14,7 @@ public sealed class CreateTodoItemCommandHandler : CommandHandlerBase<CreateTodo
         _repository = repository;
     }
 
-    protected override async Task<Result<Guid>> HandleCommand(
-        CreateTodoItemCommand command,
-        CancellationToken cancellationToken)
+    public async Task<Result<Guid>> Handle(CreateTodoItemCommand command, CancellationToken cancellationToken)
     {
         var item = TodoItem.Create(command.Title);
         await _repository.AddAsync(item, cancellationToken);

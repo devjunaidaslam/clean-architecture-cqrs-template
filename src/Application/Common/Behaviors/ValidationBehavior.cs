@@ -19,7 +19,7 @@ public sealed class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<
         RequestHandlerDelegate<TResponse> next,
         CancellationToken cancellationToken)
     {
-        if (_validators.Any() is false)
+        if (!_validators.Any())
         {
             return await next();
         }

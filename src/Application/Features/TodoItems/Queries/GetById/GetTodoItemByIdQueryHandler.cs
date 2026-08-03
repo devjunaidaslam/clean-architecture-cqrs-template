@@ -1,10 +1,10 @@
-using CleanArchitecture.Application.Common.Handlers;
 using CleanArchitecture.Application.Common.Models;
 using CleanArchitecture.Application.Features.TodoItems.Dtos;
+using MediatR;
 
 namespace CleanArchitecture.Application.Features.TodoItems.Queries.GetById;
 
-public sealed class GetTodoItemByIdQueryHandler : QueryHandlerBase<GetTodoItemByIdQuery, TodoItemDto>
+public sealed class GetTodoItemByIdQueryHandler : IRequestHandler<GetTodoItemByIdQuery, Result<TodoItemDto>>
 {
     private readonly ITodoItemReadRepository _readRepository;
 
@@ -13,9 +13,7 @@ public sealed class GetTodoItemByIdQueryHandler : QueryHandlerBase<GetTodoItemBy
         _readRepository = readRepository;
     }
 
-    protected override async Task<Result<TodoItemDto>> HandleQuery(
-        GetTodoItemByIdQuery query,
-        CancellationToken cancellationToken)
+    public async Task<Result<TodoItemDto>> Handle(GetTodoItemByIdQuery query, CancellationToken cancellationToken)
     {
         var item = await _readRepository.GetByIdAsync(query.Id, cancellationToken);
 

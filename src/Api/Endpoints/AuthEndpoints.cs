@@ -18,8 +18,7 @@ public static class AuthEndpoints
 
     private static async Task<IResult> Register(
         RegisterRequest request,
-        UserManager<ApplicationUser> userManager,
-        CancellationToken cancellationToken)
+        UserManager<ApplicationUser> userManager)
     {
         var user = new ApplicationUser
         {
@@ -29,7 +28,7 @@ public static class AuthEndpoints
 
         var result = await userManager.CreateAsync(user, request.Password);
 
-        if (result.Succeeded is false)
+        if (!result.Succeeded)
         {
             var detail = string.Join(' ', result.Errors.Select(e => e.Description));
             return Results.ValidationProblem(new Dictionary<string, string[]>

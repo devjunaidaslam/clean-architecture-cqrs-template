@@ -1,10 +1,10 @@
 using System.Text;
 using CleanArchitecture.Api.Endpoints;
+using CleanArchitecture.Api.Infrastructure;
 using CleanArchitecture.Application;
 using CleanArchitecture.Infrastructure;
 using CleanArchitecture.Infrastructure.Identity;
 using CleanArchitecture.Infrastructure.Persistence;
-using CleanArchitecture.Api.Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -22,10 +22,16 @@ builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
-
 builder.Services.AddOpenApi();
 
-var jwtKey = builder.Configuration["Jwt:Key"]!;
+var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
+    ?? throw new InvalidOperationException("Jwt configuration is missing.");
+
+if (string.IsNullOrWhiteSpace(jwt.Key) || jwt.Key.Length < 32)
+{
+    throw new InvalidOperationException("Jwt:Key must be at least 32 characters.");
+}
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -35,9 +41,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateAudience = true,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
-            ValidIssuer = builder.Configuration["Jwt:Issuer"],
-            ValidAudience = builder.Configuration["Jwt:Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+            ValidIssuer = jwt.Issuer,
+            ValidAudience = jwt.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key))
         };
     });
 
@@ -47,7 +53,7 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
-    await ApplyMigrationsAsync(app.Services);
+    await EnsureDatabaseAsync(app.Services);
     app.MapOpenApi();
     app.MapScalarApiReference();
 }
@@ -66,16 +72,19 @@ api.MapTodoItemEndpoints();
 
 app.Run();
 
-static async Task ApplyMigrationsAsync(IServiceProvider services)
+static async Task EnsureDatabaseAsync(IServiceProvider services)
 {
     await using var scope = services.CreateAsyncScope();
     var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     await context.Database.MigrateAsync();
 
     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-    if (await userManager.FindByEmailAsync("dev@local") is null)
+    const string email = "dev@local";
+    const string password = "Password1!";
+
+    if (await userManager.FindByEmailAsync(email) is null)
     {
-        var user = new ApplicationUser { UserName = "dev@local", Email = "dev@local" };
-        await userManager.CreateAsync(user, "Password1!");
+        var user = new ApplicationUser { UserName = email, Email = email };
+        await userManager.CreateAsync(user, password);
     }
 }

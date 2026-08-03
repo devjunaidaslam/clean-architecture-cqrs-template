@@ -1,10 +1,10 @@
-using CleanArchitecture.Application.Common.Handlers;
 using CleanArchitecture.Application.Common.Models;
 using CleanArchitecture.Application.Features.TodoItems.Dtos;
+using MediatR;
 
 namespace CleanArchitecture.Application.Features.TodoItems.Queries.List;
 
-public sealed class ListTodoItemsQueryHandler : QueryHandlerBase<ListTodoItemsQuery, IReadOnlyList<TodoItemDto>>
+public sealed class ListTodoItemsQueryHandler : IRequestHandler<ListTodoItemsQuery, Result<IReadOnlyList<TodoItemDto>>>
 {
     private readonly ITodoItemReadRepository _readRepository;
 
@@ -13,7 +13,7 @@ public sealed class ListTodoItemsQueryHandler : QueryHandlerBase<ListTodoItemsQu
         _readRepository = readRepository;
     }
 
-    protected override async Task<Result<IReadOnlyList<TodoItemDto>>> HandleQuery(
+    public async Task<Result<IReadOnlyList<TodoItemDto>>> Handle(
         ListTodoItemsQuery query,
         CancellationToken cancellationToken)
     {

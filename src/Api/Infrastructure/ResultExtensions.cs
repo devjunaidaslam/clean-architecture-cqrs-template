@@ -38,9 +38,10 @@ public static class ResultExtensions
     {
         var statusCode = error.Code switch
         {
-            var code when code.EndsWith(".NotFound") => StatusCodes.Status404NotFound,
-            "Validation.Error" => StatusCodes.Status400BadRequest,
-            "Auth.Unauthorized" => StatusCodes.Status401Unauthorized,
+            var code when code.EndsWith(ErrorCodes.NotFoundSuffix, StringComparison.Ordinal) =>
+                StatusCodes.Status404NotFound,
+            ErrorCodes.Validation => StatusCodes.Status400BadRequest,
+            ErrorCodes.Unauthorized => StatusCodes.Status401Unauthorized,
             _ => StatusCodes.Status400BadRequest
         };
 
